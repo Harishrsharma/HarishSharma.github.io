@@ -1,13 +1,53 @@
-/* src/index.css */
 @tailwind base;
 @tailwind components;
 @tailwind utilities;
 
-body {
-  font-family: "Inter", sans-serif;
+@layer base {
+  body {
+    font-family: "Inter", system-ui, sans-serif;
+    background-color: #f4efe6;
+    color: #13110f;
+    transition: background-color 0.3s ease, color 0.3s ease;
+  }
+  .dark body {
+    background-color: #13110f;
+    color: #f4efe6;
+  }
 }
 
-.bg-dots {
-  background-image: radial-gradient(circle, #cbd5e1 1px, transparent 1px);
-  background-size: 22px 22px;
+/* Subtle architectural grid for editorial cream surfaces */
+.bg-editorial-grid {
+  background-image:
+    linear-gradient(to right, rgba(148, 129, 103, 0.08) 1px, transparent 1px),
+    linear-gradient(to bottom, rgba(148, 129, 103, 0.08) 1px, transparent 1px);
+  background-size: 40px 40px;
+}
+
+/* Subtle dark cartographic grid for espresso surfaces */
+.bg-dark-grid {
+  background-image:
+    linear-gradient(to right, rgba(217, 172, 132, 0.06) 1px, transparent 1px),
+    linear-gradient(to bottom, rgba(217, 172, 132, 0.06) 1px, transparent 1px);
+  background-size: 36px 36px;
+}
+
+/* Fine paper grain texture overlay */
+.paper-grain {
+  background-image: radial-gradient(rgba(19, 17, 15, 0.06) 0.75px, transparent 0.75px);
+  background-size: 18px 18px;
+}
+
+/* Custom subtle scrollbar */
+::-webkit-scrollbar {
+  width: 8px;
+}
+::-webkit-scrollbar-track {
+  background: #eae1d3;
+}
+::-webkit-scrollbar-thumb {
+  background: #b2a085;
+  border-radius: 4px;
+}
+::-webkit-scrollbar-thumb:hover {
+  background: #8a5630;
 }

@@ -1,227 +1,880 @@
-import React, { useRef } from "react";
-import { motion } from "framer-motion";
+import React, { useState, useEffect, useRef } from "react";
+import { motion, useScroll, useSpring } from "framer-motion";
+import {
+  ArrowDownRight,
+  ArrowRight,
+  ArrowUpRight,
+  Award,
+  BookOpen,
+  Briefcase,
+  Download,
+  FlaskConical,
+  Mail,
+  MapPin,
+  Moon,
+  Plane,
+  Sparkles,
+  Sun,
+  X,
+} from "lucide-react";
+import JourneyMap from "./components/JourneyMap";
+import {
+  certifications,
+  contactLinks,
+  heroStats,
+  journeyStops,
+  projects,
+  skillCategories,
+} from "./data/portfolioData";
 import "./index.css";
 
-const stats = [
-  { value: "3.5yrs", label: "Professional analytics experience" },
-  { value: "10+", label: "Power BI dashboards & KPI frameworks shipped" },
-  { value: "Daily", label: "AI-assisted development with Claude & LangChain" },
-  { value: "C1/B1", label: "English fluent · German intermediate" },
-];
-
-const aboutBadges = [
-  { emoji: "📊", label: "Business-first analytics" },
-  { emoji: "🧩", label: "Stakeholder translation" },
-  { emoji: "🤖", label: "AI-enabled workflows" },
-  { emoji: "🔍", label: "Data quality by default" },
-];
-
-const toolkit = [
-  {
-    title: "BI & Visualization",
-    level: "Professional",
-    tags: ["Power BI", "DAX", "Power Query", "Tableau"],
-  },
-  {
-    title: "SQL & Data Modeling",
-    level: "Advanced",
-    tags: ["PostgreSQL", "MySQL", "CTEs", "Window fns", "Optimization"],
-  },
-  {
-    title: "Python & ML",
-    level: "Advanced",
-    tags: ["Pandas", "NumPy", "Scikit-learn", "FastAPI"],
-  },
-  {
-    title: "AI & Automation",
-    level: "Daily user",
-    tags: ["Claude", "LangChain", "RAG", "n8n", "Power Automate"],
-  },
-  {
-    title: "Data Engineering",
-    level: "Working knowledge",
-    tags: ["ETL", "Pipelines", "dbt", "Neo4j", "Git", "Docker"],
-  },
-];
-
-const certified = [
-  "Tableau Desktop Specialist",
-  "Power BI Desktop",
-  "Business Analyst with Excel",
-  "Data Analytics",
-];
-
-const experiences = [
-  {
-    date: "May 2025 — May 2026",
-    role: "Data Analyst",
-    company: "Hangar901 Aircraft Maintenance GmbH",
-    bullets: [
-      "Built and maintained Power BI dashboards for operational KPIs, performance trends, and management reporting — used daily by operational and senior management teams.",
-      "Built a Python recommendation model (TF-IDF + FastAPI) that reduced operational losses by 10–15% through data-driven decisioning.",
-      "Automated a manual workflow with Power Automate, saving 1–2 hours daily.",
-      "Implemented proactive data-quality and integrity processes, and used Claude and AI tools daily to accelerate reliable analytical development.",
-    ],
-  },
-  {
-    date: "Apr 2024 — Apr 2025",
-    role: "Working Student — AI",
-    company: "SEEBURGER AG",
-    bullets: [
-      "Supported data pipeline development and BI reporting using Python and SQL.",
-      "Contributed to AI tooling with LangChain and locally-hosted LLaMA models, supporting adoption of AI-assisted analytics across teams.",
-      "Worked with Neo4j knowledge graphs, supporting senior engineers on graph-based data modeling and analysis.",
-      "Assisted with data modeling and data-warehouse integration for scalable business reporting.",
-    ],
-  },
-  {
-    date: "Jan 2021 — Oct 2021",
-    role: "Data Processing Analyst",
-    company: "Ugam Solutions · Market Research",
-    bullets: [
-      "Developed SQL queries and Python scripts for data processing, transformation, and business reporting.",
-      "Created structured analytical reports and summaries for client stakeholders.",
-      "Recognized for quality of deliverables by the team.",
-    ],
-  },
-  {
-    date: "Oct 2021 — Dec 2021",
-    role: "Market Research Analyst Intern",
-    company: "Coldmail",
-    bullets: [
-      "Analyzed market and consumer data to support business strategy and decision-making.",
-    ],
-  },
-];
-
-const projects = [
-  {
-    tag: "ML · PYTHON",
-    metric: "10–15% ↓",
-    title: "Employees recommendation model",
-    description:
-      "A TF-IDF recommendation engine served through FastAPI, driving data-informed operational decisions and cutting operational losses by 10–15%.",
-    stack: ["TF-IDF", "FastAPI", "Scikit-learn"],
-  },
-  {
-    tag: "BI · POWER BI",
-    metric: "Daily use",
-    title: "Operational KPI dashboards",
-    description:
-      "End-to-end Power BI dashboards and KPI frameworks — Power Query models, DAX measures, and automated refreshes — relied on daily by operational and management teams.",
-    stack: ["Power BI", "DAX", "SQL"],
-  },
-  {
-    tag: "AI · LANGCHAIN",
-    metric: "RAG",
-    title: "AI-assisted analytics workflows",
-    description:
-      "RAG systems and agentic automations built with LangChain, the Claude API, and n8n — accelerating analytical development and supporting AI adoption across teams.",
-    stack: ["LangChain", "Claude API", "n8n"],
-  },
-  {
-    tag: "AUTOMATION",
-    metric: "1–2 hrs/day",
-    title: "Manual workflow automation",
-    description:
-      "Replaced a repetitive manual reporting process with a Power Automate flow, freeing 1–2 hours of analyst time every day for higher-value work.",
-    stack: ["Power Automate", "Excel"],
-  },
-];
-
-const certifications = [
-  { name: "Tableau Desktop Specialist", year: "2022" },
-  { name: "Power BI Desktop", year: "2025" },
-  { name: "Business Analyst with Excel — Simplilearn", year: "2022" },
-  { name: "Data Analytics", year: "2021" },
-];
-
-const contactLinks = [
-  { label: "LinkedIn", url: "https://linkedin.com/in/harishrsharma" },
-  { label: "GitHub", url: "https://github.com/Harishrsharma" },
-];
-
-function SectionLabel({ children }) {
+function SectionEyebrow({ number, label, forceDark = false }) {
   return (
-    <p className="inline-flex items-center gap-2 font-mono text-xs font-semibold tracking-wider text-brand-600 mb-4">
-      <span className="w-4 h-px bg-brand-500" />
-      {children}
-    </p>
+    <div className="inline-flex items-center gap-3 mb-4">
+      <span
+        className={`font-mono text-[11px] tracking-[0.22em] uppercase ${
+          forceDark
+            ? "text-bronze-300"
+            : "text-bronze-600 dark:text-bronze-300"
+        }`}
+      >
+        {number}
+      </span>
+      <span
+        className={`w-8 h-px ${
+          forceDark
+            ? "bg-espresso-700"
+            : "bg-sand-300 dark:bg-espresso-700"
+        }`}
+      />
+      <span
+        className={`font-mono text-[11px] tracking-[0.22em] uppercase ${
+          forceDark
+            ? "text-sand-400"
+            : "text-sand-600 dark:text-sand-400"
+        }`}
+      >
+        {label}
+      </span>
+    </div>
   );
 }
 
-function DownloadCVButton({ className = "" }) {
-  return (
-    <a
-      href={`${import.meta.env.BASE_URL}Harish_Sharma_CV.pdf`}
-      download
-      className={`inline-flex items-center gap-2 bg-brand-500 hover:bg-brand-600 text-ink-950 font-bold py-3 px-6 rounded-xl shadow-lg transition-colors ${className}`}
-    >
-      Work with me →
-    </a>
-  );
+function TypeIcon({ type }) {
+  if (type === "Education") return <BookOpen className="w-3.5 h-3.5" />;
+  if (type === "Research") return <FlaskConical className="w-3.5 h-3.5" />;
+  return <Briefcase className="w-3.5 h-3.5" />;
 }
 
 export default function App() {
-  const refs = {
-    about: useRef(null),
-    toolkit: useRef(null),
-    experience: useRef(null),
-    projects: useRef(null),
-    contact: useRef(null),
+  const [darkMode, setDarkMode] = useState(() => {
+    if (typeof window !== "undefined") {
+      return localStorage.getItem("portfolio-theme") === "dark";
+    }
+    return false;
+  });
+  const [activeStopIndex, setActiveStopIndex] = useState(0);
+  const [selectedSkill, setSelectedSkill] = useState(null);
+  const [expandedProject, setExpandedProject] = useState("rec-engine");
+
+  const stopRefs = useRef([]);
+  const isManualJump = useRef(false);
+
+  const { scrollYProgress } = useScroll();
+  const scaleX = useSpring(scrollYProgress, {
+    stiffness: 120,
+    damping: 26,
+    restDelta: 0.001,
+  });
+
+  useEffect(() => {
+    const root = document.documentElement;
+    if (darkMode) {
+      root.classList.add("dark");
+      localStorage.setItem("portfolio-theme", "dark");
+    } else {
+      root.classList.remove("dark");
+      localStorage.setItem("portfolio-theme", "light");
+    }
+  }, [darkMode]);
+
+  // Update active map stop smoothly while scrolling through the journey timeline
+  useEffect(() => {
+    const observer = new IntersectionObserver(
+      (entries) => {
+        if (isManualJump.current) return;
+        entries.forEach((entry) => {
+          if (entry.isIntersecting) {
+            const idx = Number(entry.target.getAttribute("data-index"));
+            if (!Number.isNaN(idx)) {
+              setActiveStopIndex(idx);
+            }
+          }
+        });
+      },
+      { rootMargin: "-35% 0px -45% 0px", threshold: 0.1 }
+    );
+
+    stopRefs.current.forEach((el) => {
+      if (el) observer.observe(el);
+    });
+
+    return () => observer.disconnect();
+  }, []);
+
+  const jumpToStop = (idx) => {
+    setActiveStopIndex(idx);
+    isManualJump.current = true;
+    const el = stopRefs.current[idx];
+    if (el) {
+      el.scrollIntoView({ behavior: "smooth", block: "center" });
+    }
+    setTimeout(() => {
+      isManualJump.current = false;
+    }, 750);
   };
 
-  const scrollTo = (id) => refs[id].current?.scrollIntoView({ behavior: "smooth" });
+  const matchingStopIds = selectedSkill
+    ? journeyStops
+        .filter((s) =>
+          s.skills.some(
+            (sk) => sk.toLowerCase() === selectedSkill.toLowerCase()
+          )
+        )
+        .map((s) => s.id)
+    : [];
+
+  const filteredProjects = selectedSkill
+    ? projects.filter((p) =>
+        p.stack.some(
+          (sk) => sk.toLowerCase() === selectedSkill.toLowerCase()
+        )
+      )
+    : projects;
 
   return (
-    <main className="font-sans bg-slate-50 text-ink-950 min-h-screen overflow-x-hidden">
-      {/* Hero */}
-      <header className="bg-dots bg-slate-100 pt-16 pb-0 px-6">
-        <div className="max-w-5xl mx-auto">
-          <motion.div
-            initial={{ opacity: 0, y: -10 }}
-            animate={{ opacity: 1, y: 0 }}
-            transition={{ duration: 0.5 }}
-            className="inline-flex items-center gap-2 bg-white border border-slate-200 rounded-full px-4 py-2 mb-8 font-mono text-xs tracking-wide text-slate-600"
-          >
-            <span className="w-2 h-2 rounded-full bg-brand-500 inline-block" />
-            OPEN TO DATA &amp; BI ROLES · KOBLENZ, GERMANY (Open for relocation)
-          </motion.div>
+    <div className="min-h-screen bg-cream-100 dark:bg-espresso-950 text-espresso-950 dark:text-cream-100 font-sans overflow-x-clip transition-colors duration-300">
+      {/* Top Reading Progress Bar */}
+      <motion.div
+        style={{ scaleX }}
+        className="fixed top-0 left-0 right-0 h-[2.5px] bg-bronze-500 origin-left z-50"
+      />
 
-          <motion.h1
-            initial={{ opacity: 0, y: 20 }}
-            animate={{ opacity: 1, y: 0 }}
-            transition={{ duration: 0.6 }}
-            className="font-display font-extrabold text-4xl sm:text-5xl md:text-6xl leading-tight mb-6 max-w-3xl"
+      {/* Minimal Editorial Navbar */}
+      <nav className="sticky top-0 z-40 backdrop-blur-md bg-cream-100/85 dark:bg-espresso-950/85 border-b border-cream-300/70 dark:border-espresso-800 transition-colors duration-300">
+        <div className="max-w-6xl mx-auto px-6 h-16 flex items-center justify-between">
+          <a
+            href="#top"
+            className="font-serif text-xl font-semibold tracking-tight text-espresso-950 dark:text-cream-50"
           >
-            Turning messy data into decisions teams{" "}
-            <span className="text-brand-500">actually trust.</span>
-          </motion.h1>
+            Harish Sharma<span className="text-bronze-500">.</span>
+          </a>
 
-          <motion.p
-            initial={{ opacity: 0, y: 20 }}
-            whileInView={{ opacity: 1, y: 0 }}
-            transition={{ duration: 0.6, delay: 0.1 }}
-            className="text-lg text-slate-600 max-w-xl mb-8"
-          >
-            Data &amp; BI Analyst with 3.5 years building Power BI dashboards,
-            SQL data models, and Python + AI-assisted analytics that
-            operational and management teams rely on daily.
-          </motion.p>
-
-          <div className="flex flex-wrap gap-4 mb-8">
-            <DownloadCVButton />
-            <button
-              onClick={() => scrollTo("experience")}
-              className="bg-white border border-slate-300 hover:border-brand-500 text-ink-950 font-bold py-3 px-6 rounded-xl transition-colors"
+          <div className="hidden md:flex items-center gap-8 font-mono text-xs tracking-wider uppercase text-sand-600 dark:text-sand-400">
+            <a
+              href="#journey"
+              className="hover:text-espresso-950 dark:hover:text-cream-50 transition-colors"
             >
-              See experience
-            </button>
+              Journey
+            </a>
+            <a
+              href="#stack"
+              className="hover:text-espresso-950 dark:hover:text-cream-50 transition-colors"
+            >
+              Stack
+            </a>
+            <a
+              href="#work"
+              className="hover:text-espresso-950 dark:hover:text-cream-50 transition-colors"
+            >
+              Work &amp; Thesis
+            </a>
+            <a
+              href="#contact"
+              className="hover:text-espresso-950 dark:hover:text-cream-50 transition-colors"
+            >
+              Contact
+            </a>
           </div>
 
-          <div className="flex gap-6 pb-16 font-mono text-sm text-slate-500">
-            <a href="mailto:harishrsharma1405@gmail.com" className="hover:text-brand-600 underline underline-offset-4">
-              Email
+          <div className="flex items-center gap-2.5">
+            <button
+              type="button"
+              onClick={() => setDarkMode((d) => !d)}
+              aria-label={darkMode ? "Switch to light mode" : "Switch to dark mode"}
+              title={darkMode ? "Warm Cream Mode" : "Espresso Night Mode"}
+              className="w-9 h-9 rounded-full border border-cream-300 dark:border-espresso-700 bg-cream-50 dark:bg-espresso-900 hover:border-bronze-400 flex items-center justify-center text-espresso-900 dark:text-bronze-300 transition-colors"
+            >
+              {darkMode ? (
+                <Sun className="w-4 h-4" />
+              ) : (
+                <Moon className="w-4 h-4" />
+              )}
+            </button>
+
+            <a
+              href={`${import.meta.env.BASE_URL}Harish_Sharma_CV.pdf`}
+              download
+              className="inline-flex items-center gap-2 bg-espresso-950 dark:bg-bronze-500 hover:bg-espresso-800 dark:hover:bg-bronze-400 text-cream-100 dark:text-espresso-950 font-mono text-xs font-medium tracking-wider uppercase px-4 py-2 rounded-full transition-colors"
+            >
+              <Download className="w-3.5 h-3.5 text-bronze-300 dark:text-espresso-950" />
+              CV
+            </a>
+          </div>
+        </div>
+      </nav>
+
+      {/* HERO */}
+      <header
+        id="top"
+        className="relative bg-cream-100 dark:bg-espresso-950 bg-editorial-grid dark:bg-dark-grid pt-16 pb-20 md:pt-24 md:pb-28 px-6 transition-colors duration-300"
+      >
+        <div className="max-w-6xl mx-auto grid lg:grid-cols-12 gap-12 items-center">
+          <div className="lg:col-span-7">
+            <motion.div
+              initial={{ opacity: 0, y: -8 }}
+              animate={{ opacity: 1, y: 0 }}
+              transition={{ duration: 0.5 }}
+              className="inline-flex items-center gap-2.5 bg-cream-50 dark:bg-espresso-900 border border-cream-300 dark:border-espresso-800 rounded-full px-4 py-1.5 mb-8"
+            >
+              <span className="w-2 h-2 rounded-full bg-bronze-500 animate-pulse" />
+              <span className="font-mono text-[11px] tracking-[0.14em] uppercase text-espresso-800 dark:text-sand-300">
+                Koblenz, Germany · Open to Relocate
+              </span>
+            </motion.div>
+
+            <motion.h1
+              initial={{ opacity: 0, y: 18 }}
+              animate={{ opacity: 1, y: 0 }}
+              transition={{ duration: 0.65 }}
+              className="font-serif font-semibold text-5xl sm:text-6xl md:text-7xl leading-[1.03] tracking-tight text-espresso-950 dark:text-cream-50 mb-6"
+            >
+              Turning complex data into decisions teams{" "}
+              <span className="italic text-bronze-600 dark:text-bronze-300 font-normal">
+                actually trust.
+              </span>
+            </motion.h1>
+
+            <motion.p
+              initial={{ opacity: 0, y: 18 }}
+              animate={{ opacity: 1, y: 0 }}
+              transition={{ duration: 0.65, delay: 0.1 }}
+              className="text-base sm:text-lg text-espresso-700 dark:text-sand-300 max-w-xl leading-relaxed mb-9"
+            >
+              Data &amp; BI Analyst with{" "}
+              <b className="text-espresso-950 dark:text-cream-50">3.5+ years</b>{" "}
+              of experience across India and Germany — building Power BI
+              frameworks, SQL data models, ML recommendation systems, and
+              AI-assisted analytics.
+            </motion.p>
+
+            <motion.div
+              initial={{ opacity: 0, y: 16 }}
+              animate={{ opacity: 1, y: 0 }}
+              transition={{ duration: 0.6, delay: 0.2 }}
+              className="flex flex-wrap items-center gap-4 mb-10"
+            >
+              <a
+                href="#journey"
+                className="inline-flex items-center gap-2.5 bg-espresso-950 dark:bg-bronze-500 hover:bg-espresso-800 dark:hover:bg-bronze-400 text-cream-50 dark:text-espresso-950 font-medium px-6 py-3.5 rounded-full shadow-lg shadow-espresso-950/10 transition-all"
+              >
+                Explore the Journey
+                <ArrowDownRight className="w-4 h-4 text-bronze-300 dark:text-espresso-950" />
+              </a>
+              <a
+                href="#work"
+                className="inline-flex items-center gap-2 bg-cream-50 dark:bg-espresso-900 hover:bg-cream-200/70 dark:hover:bg-espresso-800 border border-sand-300 dark:border-espresso-700 text-espresso-950 dark:text-cream-100 font-medium px-6 py-3.5 rounded-full transition-colors"
+              >
+                Selected Work
+              </a>
+            </motion.div>
+
+            <div className="flex flex-wrap items-center gap-6 font-mono text-xs text-sand-600 dark:text-sand-400">
+              <a
+                href="mailto:harishrsharma1405@gmail.com"
+                className="inline-flex items-center gap-1.5 hover:text-bronze-600 dark:hover:text-bronze-300 transition-colors"
+              >
+                <Mail className="w-3.5 h-3.5" />
+                harishrsharma1405@gmail.com
+              </a>
+              {contactLinks.map((link) => (
+                <a
+                  key={link.label}
+                  href={link.url}
+                  target="_blank"
+                  rel="noopener noreferrer"
+                  className="inline-flex items-center gap-1.5 hover:text-bronze-600 dark:hover:text-bronze-300 transition-colors"
+                >
+                  <ArrowUpRight className="w-3.5 h-3.5 text-bronze-500 dark:text-bronze-300" />
+                  {link.label}
+                </a>
+              ))}
+            </div>
+          </div>
+
+          {/* Right Editorial Journey Card */}
+          <motion.div
+            initial={{ opacity: 0, y: 24 }}
+            animate={{ opacity: 1, y: 0 }}
+            transition={{ duration: 0.75, delay: 0.15 }}
+            className="lg:col-span-5"
+          >
+            <div className="bg-espresso-950 dark:bg-espresso-900 text-cream-100 rounded-3xl p-7 border border-espresso-800 shadow-2xl relative overflow-hidden">
+              <div className="flex items-center justify-between mb-6">
+                <span className="font-mono text-[10px] tracking-[0.22em] uppercase text-bronze-300">
+                  Route · 2015 — 2026
+                </span>
+                <Plane className="w-4 h-4 text-bronze-400" />
+              </div>
+
+              <div className="space-y-5">
+                <div className="flex items-start justify-between gap-4 border-b border-espresso-800 pb-4">
+                  <div>
+                    <p className="font-mono text-[10px] uppercase tracking-widest text-sand-500">
+                      Origin · India
+                    </p>
+                    <p className="font-serif text-2xl text-cream-50 mt-0.5">
+                      Navi Mumbai · Airoli · Thane
+                    </p>
+                    <p className="text-xs text-sand-400 mt-1">
+                      LTCE (7.75/10) · Atos · Ugam Solutions · Coldmail
+                    </p>
+                  </div>
+                </div>
+
+                {/* Animated connector arc */}
+                <div className="flex items-center gap-3 py-1">
+                  <span className="w-2 h-2 rounded-full bg-bronze-500" />
+                  <div className="flex-1 h-px bg-gradient-to-r from-bronze-500 via-bronze-300 to-cream-100/40" />
+                  <span className="font-mono text-[10px] text-bronze-300">
+                    6,550 km
+                  </span>
+                  <div className="flex-1 h-px bg-gradient-to-r from-cream-100/40 via-bronze-300 to-bronze-500" />
+                  <span className="w-2 h-2 rounded-full bg-bronze-300" />
+                </div>
+
+                <div>
+                  <p className="font-mono text-[10px] uppercase tracking-widest text-sand-500">
+                    Current Chapter · Germany
+                  </p>
+                  <p className="font-serif text-2xl text-cream-50 mt-0.5">
+                    Koblenz · Bretten · Hahn
+                  </p>
+                  <p className="text-xs text-sand-400 mt-1">
+                    MSc Data Science · SEEBURGER AI · Hangar901 · MSc Thesis
+                  </p>
+                </div>
+              </div>
+
+              <div className="mt-7 pt-5 border-t border-espresso-800 flex items-center justify-between font-mono text-[11px] text-sand-400">
+                <span>English (C2) · German (B1)</span>
+                <a
+                  href="#journey"
+                  className="text-bronze-300 hover:text-cream-50 inline-flex items-center gap-1 transition-colors"
+                >
+                  Open Atlas <ArrowRight className="w-3 h-3" />
+                </a>
+              </div>
+            </div>
+          </motion.div>
+        </div>
+      </header>
+
+      {/* DARK ESPRESSO IMPACT STRIP */}
+      <section className="bg-espresso-950 dark:bg-espresso-900 text-cream-100 border-y border-espresso-800 py-12 px-6">
+        <div className="max-w-6xl mx-auto grid grid-cols-2 md:grid-cols-4 gap-8">
+          {heroStats.map((stat, idx) => (
+            <motion.div
+              key={stat.label}
+              initial={{ opacity: 0, y: 14 }}
+              whileInView={{ opacity: 1, y: 0 }}
+              viewport={{ once: true }}
+              transition={{ duration: 0.45, delay: idx * 0.08 }}
+              className="border-l border-espresso-800 pl-5"
+            >
+              <div className="font-serif text-4xl sm:text-5xl font-semibold text-bronze-300 leading-none mb-2">
+                {stat.value}
+              </div>
+              <p className="text-xs sm:text-sm text-sand-400">{stat.label}</p>
+            </motion.div>
+          ))}
+        </div>
+      </section>
+
+      {/* INTERACTIVE CAREER JOURNEY + STICKY MAP */}
+      <section
+        id="journey"
+        className="py-24 px-6 bg-cream-100 dark:bg-espresso-950 transition-colors duration-300"
+      >
+        <div className="max-w-6xl mx-auto">
+          <div className="flex flex-col md:flex-row md:items-end justify-between gap-6 mb-14">
+            <div>
+              <SectionEyebrow number="01" label="Interactive Career Journey" />
+              <h2 className="font-serif font-semibold text-4xl sm:text-5xl leading-tight text-espresso-950 dark:text-cream-50">
+                From Navi Mumbai to{" "}
+                <span className="italic text-bronze-600 dark:text-bronze-300 font-normal">
+                  Koblenz.
+                </span>
+              </h2>
+            </div>
+            <p className="text-sm text-sand-600 dark:text-sand-400 max-w-md leading-relaxed">
+              Scroll through each chapter or click any pin on the map to trace
+              my path across engineering, enterprise consulting, market
+              analytics, applied AI, and Master thesis research.
+            </p>
+          </div>
+
+          {/* Quick Chapter Scrubber Pills */}
+          <div className="flex gap-2 overflow-x-auto pb-4 mb-10">
+            {journeyStops.map((stop, idx) => {
+              const isActive = idx === activeStopIndex;
+              return (
+                <button
+                  key={stop.id}
+                  onClick={() => jumpToStop(idx)}
+                  className={`shrink-0 inline-flex items-center gap-2 px-3.5 py-2 rounded-full font-mono text-[11px] transition-all border ${
+                    isActive
+                      ? "bg-espresso-950 dark:bg-bronze-500 text-cream-50 dark:text-espresso-950 border-espresso-950 dark:border-bronze-500 shadow-sm font-medium"
+                      : "bg-cream-50 dark:bg-espresso-900 text-sand-600 dark:text-sand-400 border-cream-300 dark:border-espresso-800 hover:border-bronze-400 hover:text-espresso-950 dark:hover:text-cream-100"
+                  }`}
+                >
+                  <span
+                    className={
+                      isActive
+                        ? "text-bronze-300 dark:text-espresso-950"
+                        : "text-sand-400 dark:text-sand-500"
+                    }
+                  >
+                    {stop.chapter}
+                  </span>
+                  <span>{stop.shortLocation}</span>
+                </button>
+              );
+            })}
+          </div>
+
+          {/* Split Layout: Sticky Map (Left) + Scrollable Chapters (Right) */}
+          <div className="grid lg:grid-cols-12 gap-10 items-start">
+            <div className="lg:col-span-5 lg:sticky lg:top-24">
+              <JourneyMap
+                stops={journeyStops}
+                activeIndex={activeStopIndex}
+                onSelectStop={jumpToStop}
+              />
+            </div>
+
+            <div className="lg:col-span-7 space-y-6">
+              {journeyStops.map((stop, idx) => {
+                const isActive = idx === activeStopIndex;
+                const isSkillMatch =
+                  selectedSkill && matchingStopIds.includes(stop.id);
+
+                return (
+                  <motion.article
+                    key={stop.id}
+                    ref={(el) => (stopRefs.current[idx] = el)}
+                    data-index={idx}
+                    onClick={() => setActiveStopIndex(idx)}
+                    initial={{ opacity: 0, y: 20 }}
+                    whileInView={{ opacity: 1, y: 0 }}
+                    viewport={{ once: true, amount: 0.2 }}
+                    transition={{ duration: 0.45 }}
+                    className={`cursor-pointer rounded-3xl p-7 transition-all duration-300 border ${
+                      isActive
+                        ? "bg-cream-50 dark:bg-espresso-900 border-bronze-400 dark:border-bronze-500/70 shadow-xl shadow-espresso-950/5 dark:shadow-black/30"
+                        : "bg-cream-50/60 dark:bg-espresso-900/50 border-cream-300/80 dark:border-espresso-800 hover:border-sand-400 dark:hover:border-espresso-700 opacity-85 hover:opacity-100"
+                    } ${isSkillMatch ? "ring-2 ring-bronze-500/60" : ""}`}
+                  >
+                    {/* Flight Divider Banner when entering Germany */}
+                    {stop.isFlightTransition && (
+                      <div className="mb-5 -mt-1 inline-flex items-center gap-2 bg-espresso-950 dark:bg-espresso-800 text-bronze-300 font-mono text-[10px] tracking-[0.18em] uppercase px-3 py-1.5 rounded-full">
+                        <Plane className="w-3 h-3" />
+                        New Chapter · Relocated to Germany
+                      </div>
+                    )}
+
+                    <div className="flex flex-wrap items-center justify-between gap-2 mb-3">
+                      <div className="inline-flex items-center gap-2 font-mono text-xs text-bronze-600 dark:text-bronze-300">
+                        <span className="font-semibold">{stop.chapter}</span>
+                        <span className="text-sand-400 dark:text-espresso-700">/</span>
+                        <span>{stop.period}</span>
+                      </div>
+
+                      <div className="inline-flex items-center gap-2">
+                        <span className="inline-flex items-center gap-1 font-mono text-[10px] uppercase tracking-wider px-2.5 py-1 rounded-full bg-cream-200/80 dark:bg-espresso-800 text-espresso-800 dark:text-sand-300">
+                          <TypeIcon type={stop.type} />
+                          {stop.type}
+                        </span>
+                        {stop.badge && (
+                          <span className="font-mono text-[10px] uppercase tracking-wider px-2.5 py-1 rounded-full bg-espresso-950 dark:bg-bronze-500/20 text-bronze-300 border border-transparent dark:border-bronze-500/30">
+                            {stop.badge}
+                          </span>
+                        )}
+                      </div>
+                    </div>
+
+                    <h3 className="font-serif font-semibold text-2xl sm:text-3xl text-espresso-950 dark:text-cream-50 leading-snug">
+                      {stop.title}
+                    </h3>
+                    <p className="text-sm font-medium text-espresso-700 dark:text-sand-300 mt-1 flex flex-wrap items-center gap-x-2 gap-y-1">
+                      <span>{stop.organization}</span>
+                      <span className="text-sand-400 dark:text-espresso-700">·</span>
+                      <span className="inline-flex items-center gap-1 text-sand-600 dark:text-sand-400 font-normal">
+                        <MapPin className="w-3.5 h-3.5 text-bronze-500 dark:text-bronze-400" />
+                        {stop.location}
+                      </span>
+                    </p>
+
+                    <p className="text-sm text-espresso-700/90 dark:text-sand-300/90 mt-4 leading-relaxed">
+                      {stop.summary}
+                    </p>
+
+                    {/* Core Subjects Grid (for LTCE Engineering) */}
+                    {stop.subjects && (
+                      <div className="mt-4 p-4 rounded-2xl bg-cream-100 dark:bg-espresso-950/70 border border-cream-300/80 dark:border-espresso-800">
+                        <p className="font-mono text-[10px] tracking-[0.18em] uppercase text-sand-600 dark:text-sand-400 mb-2">
+                          Key Engineering Subjects
+                        </p>
+                        <div className="flex flex-wrap gap-2">
+                          {stop.subjects.map((subj) => (
+                            <span
+                              key={subj}
+                              className="font-mono text-xs px-2.5 py-1 rounded-lg bg-cream-50 dark:bg-espresso-900 border border-cream-300 dark:border-espresso-700 text-espresso-900 dark:text-cream-100"
+                            >
+                              {subj}
+                            </span>
+                          ))}
+                        </div>
+                      </div>
+                    )}
+
+                    {/* Highlights */}
+                    <ul className="mt-4 space-y-2 text-sm text-espresso-800 dark:text-sand-300">
+                      {stop.highlights.map((item, i) => (
+                        <li key={i} className="flex items-start gap-2.5">
+                          <span className="w-1.5 h-1.5 rounded-full bg-bronze-500 dark:bg-bronze-400 mt-2 shrink-0" />
+                          <span className="leading-relaxed">{item}</span>
+                        </li>
+                      ))}
+                    </ul>
+
+                    {/* Skills */}
+                    <div className="flex flex-wrap gap-1.5 mt-5 pt-4 border-t border-cream-200 dark:border-espresso-800">
+                      {stop.skills.map((skill) => {
+                        const activePill =
+                          selectedSkill &&
+                          selectedSkill.toLowerCase() === skill.toLowerCase();
+                        return (
+                          <button
+                            key={skill}
+                            type="button"
+                            onClick={(e) => {
+                              e.stopPropagation();
+                              setSelectedSkill(activePill ? null : skill);
+                            }}
+                            className={`font-mono text-[11px] px-2.5 py-1 rounded-md border transition-colors ${
+                              activePill
+                                ? "bg-bronze-500 text-cream-50 dark:text-espresso-950 border-bronze-500 font-medium"
+                                : "bg-cream-100/80 dark:bg-espresso-950 text-espresso-800 dark:text-sand-300 border-cream-300 dark:border-espresso-800 hover:border-bronze-400"
+                            }`}
+                          >
+                            {skill}
+                          </button>
+                        );
+                      })}
+                    </div>
+                  </motion.article>
+                );
+              })}
+            </div>
+          </div>
+        </div>
+      </section>
+
+      {/* INTERACTIVE STACK SECTION */}
+      <section
+        id="stack"
+        className="py-24 px-6 bg-cream-200/60 dark:bg-espresso-900/60 border-y border-cream-300/80 dark:border-espresso-800 transition-colors duration-300"
+      >
+        <div className="max-w-6xl mx-auto">
+          <div className="flex flex-col md:flex-row md:items-end justify-between gap-6 mb-12">
+            <div>
+              <SectionEyebrow number="02" label="Interactive Toolkit" />
+              <h2 className="font-serif font-semibold text-4xl sm:text-5xl text-espresso-950 dark:text-cream-50">
+                The craft behind the{" "}
+                <span className="italic text-bronze-600 dark:text-bronze-300 font-normal">
+                  insights.
+                </span>
+              </h2>
+            </div>
+
+            {selectedSkill ? (
+              <div className="inline-flex items-center gap-3 bg-espresso-950 dark:bg-bronze-500 text-cream-100 dark:text-espresso-950 px-4 py-2.5 rounded-full text-xs font-mono">
+                <Sparkles className="w-3.5 h-3.5 text-bronze-300 dark:text-espresso-950" />
+                <span>
+                  Filtering by <b>{selectedSkill}</b>
+                </span>
+                <button
+                  onClick={() => setSelectedSkill(null)}
+                  className="hover:opacity-75"
+                  aria-label="Clear skill filter"
+                >
+                  <X className="w-3.5 h-3.5" />
+                </button>
+              </div>
+            ) : (
+              <p className="text-sm text-sand-600 dark:text-sand-400 max-w-sm">
+                Click any skill tag to highlight where it was applied across my
+                journey and projects.
+              </p>
+            )}
+          </div>
+
+          <div className="grid sm:grid-cols-2 lg:grid-cols-4 gap-6">
+            {skillCategories.map((cat, idx) => (
+              <motion.div
+                key={cat.title}
+                initial={{ opacity: 0, y: 16 }}
+                whileInView={{ opacity: 1, y: 0 }}
+                viewport={{ once: true }}
+                transition={{ duration: 0.4, delay: idx * 0.06 }}
+                className="bg-cream-50 dark:bg-espresso-950 rounded-3xl p-6 border border-cream-300/90 dark:border-espresso-800 flex flex-col justify-between"
+              >
+                <div>
+                  <p className="font-mono text-[10px] tracking-[0.2em] uppercase text-bronze-600 dark:text-bronze-300 mb-2">
+                    {cat.level}
+                  </p>
+                  <h3 className="font-serif font-semibold text-2xl text-espresso-950 dark:text-cream-50 mb-5">
+                    {cat.title}
+                  </h3>
+                </div>
+                <div className="flex flex-wrap gap-2">
+                  {cat.tags.map((tag) => {
+                    const isSelected =
+                      selectedSkill &&
+                      selectedSkill.toLowerCase() === tag.toLowerCase();
+                    return (
+                      <button
+                        key={tag}
+                        onClick={() =>
+                          setSelectedSkill(isSelected ? null : tag)
+                        }
+                        className={`font-mono text-[11px] px-2.5 py-1 rounded-md border transition-all ${
+                          isSelected
+                            ? "bg-espresso-950 dark:bg-bronze-500 text-bronze-300 dark:text-espresso-950 border-espresso-950 dark:border-bronze-500 font-medium"
+                            : "bg-cream-100 dark:bg-espresso-900 text-espresso-800 dark:text-sand-300 border-cream-300 dark:border-espresso-800 hover:border-bronze-500"
+                        }`}
+                      >
+                        {tag}
+                      </button>
+                    );
+                  })}
+                </div>
+              </motion.div>
+            ))}
+          </div>
+        </div>
+      </section>
+
+      {/* SELECTED WORK & MASTER THESIS */}
+      <section
+        id="work"
+        className="py-24 px-6 bg-cream-100 dark:bg-espresso-950 transition-colors duration-300"
+      >
+        <div className="max-w-6xl mx-auto">
+          <div className="flex flex-col md:flex-row md:items-end justify-between gap-6 mb-14">
+            <div>
+              <SectionEyebrow number="03" label="Selected Work & Thesis" />
+              <h2 className="font-serif font-semibold text-4xl sm:text-5xl text-espresso-950 dark:text-cream-50">
+                Systems built for{" "}
+                <span className="italic text-bronze-600 dark:text-bronze-300 font-normal">
+                  measurable impact.
+                </span>
+              </h2>
+            </div>
+            {selectedSkill && (
+              <button
+                onClick={() => setSelectedSkill(null)}
+                className="font-mono text-xs text-bronze-600 dark:text-bronze-300 underline underline-offset-4"
+              >
+                Show all {projects.length} projects
+              </button>
+            )}
+          </div>
+
+          <div className="grid md:grid-cols-2 gap-6">
+            {filteredProjects.map((proj) => {
+              const isOpen = expandedProject === proj.id;
+              return (
+                <motion.div
+                  key={proj.id}
+                  layout
+                  initial={{ opacity: 0, y: 18 }}
+                  whileInView={{ opacity: 1, y: 0 }}
+                  viewport={{ once: true }}
+                  transition={{ duration: 0.4 }}
+                  onClick={() => setExpandedProject(isOpen ? null : proj.id)}
+                  className={`cursor-pointer rounded-3xl p-7 border transition-all ${
+                    isOpen
+                      ? "bg-espresso-950 dark:bg-espresso-800 text-cream-100 border-espresso-800 dark:border-bronze-500/60 shadow-xl"
+                      : "bg-cream-50 dark:bg-espresso-900 text-espresso-950 dark:text-cream-100 border-cream-300 dark:border-espresso-800 hover:border-bronze-400"
+                  }`}
+                >
+                  <div className="flex items-center justify-between gap-3 mb-4">
+                    <span
+                      className={`font-mono text-[10px] tracking-[0.18em] uppercase ${
+                        isOpen
+                          ? "text-sand-400"
+                          : "text-sand-600 dark:text-sand-400"
+                      }`}
+                    >
+                      {proj.category}
+                    </span>
+                    <span
+                      className={`font-mono text-xs font-semibold px-3 py-1 rounded-full ${
+                        isOpen
+                          ? "bg-bronze-500/20 text-bronze-300 border border-bronze-500/30"
+                          : "bg-cream-200 dark:bg-espresso-950 text-bronze-600 dark:text-bronze-300"
+                      }`}
+                    >
+                      {proj.metric}
+                    </span>
+                  </div>
+
+                  <h3 className="font-serif font-semibold text-2xl sm:text-3xl mb-3">
+                    {proj.title}
+                  </h3>
+
+                  <p
+                    className={`text-sm leading-relaxed mb-5 ${
+                      isOpen
+                        ? "text-sand-300"
+                        : "text-espresso-700 dark:text-sand-300"
+                    }`}
+                  >
+                    {proj.summary}
+                  </p>
+
+                  {/* Pipeline / Architecture Flow */}
+                  <div
+                    className={`rounded-2xl p-4 mb-5 border ${
+                      isOpen
+                        ? "bg-espresso-900 dark:bg-espresso-950/70 border-espresso-800"
+                        : "bg-cream-100 dark:bg-espresso-950/60 border-cream-300/70 dark:border-espresso-800"
+                    }`}
+                  >
+                    <p
+                      className={`font-mono text-[10px] uppercase tracking-[0.18em] mb-2.5 ${
+                        isOpen
+                          ? "text-bronze-300"
+                          : "text-sand-600 dark:text-bronze-300"
+                      }`}
+                    >
+                      Architecture Flow
+                    </p>
+                    <div className="flex flex-wrap items-center gap-2 font-mono text-[11px]">
+                      {proj.pipeline.map((step, i) => (
+                        <React.Fragment key={step}>
+                          <span
+                            className={`px-2.5 py-1 rounded-lg ${
+                              isOpen
+                                ? "bg-espresso-950 text-cream-100 border border-espresso-700"
+                                : "bg-cream-50 dark:bg-espresso-900 text-espresso-900 dark:text-cream-100 border border-cream-300 dark:border-espresso-700"
+                            }`}
+                          >
+                            {step}
+                          </span>
+                          {i < proj.pipeline.length - 1 && (
+                            <span className="text-bronze-400">→</span>
+                          )}
+                        </React.Fragment>
+                      ))}
+                    </div>
+                  </div>
+
+                  <div className="flex flex-wrap gap-1.5">
+                    {proj.stack.map((tag) => (
+                      <span
+                        key={tag}
+                        className={`font-mono text-[11px] px-2.5 py-1 rounded-md border ${
+                          isOpen
+                            ? "bg-espresso-900 dark:bg-espresso-950 text-sand-300 border-espresso-800"
+                            : "bg-cream-100 dark:bg-espresso-950 text-espresso-800 dark:text-sand-300 border-cream-300 dark:border-espresso-800"
+                        }`}
+                      >
+                        {tag}
+                      </span>
+                    ))}
+                  </div>
+                </motion.div>
+              );
+            })}
+          </div>
+        </div>
+      </section>
+
+      {/* CERTIFICATIONS & RECOGNITION */}
+      <section className="py-20 px-6 bg-cream-200/50 dark:bg-espresso-900/60 border-t border-cream-300/80 dark:border-espresso-800 transition-colors duration-300">
+        <div className="max-w-6xl mx-auto grid md:grid-cols-12 gap-8 items-center">
+          <div className="md:col-span-5">
+            <SectionEyebrow number="04" label="Credentials" />
+            <h2 className="font-serif font-semibold text-4xl text-espresso-950 dark:text-cream-50 mb-4">
+              Certifications &amp; Recognition
+            </h2>
+            <div className="inline-flex items-start gap-3 bg-cream-50 dark:bg-espresso-950 border border-cream-300 dark:border-espresso-800 rounded-2xl p-4 mt-2">
+              <Award className="w-5 h-5 text-bronze-500 dark:text-bronze-300 shrink-0 mt-0.5" />
+              <p className="text-sm text-espresso-800 dark:text-sand-300 leading-relaxed">
+                Recognized for deliverable quality and analytical rigor at{" "}
+                <b className="text-espresso-950 dark:text-cream-50">
+                  Ugam Solutions
+                </b>{" "}
+                (Global FMCG &amp; Tech accounts).
+              </p>
+            </div>
+          </div>
+
+          <div className="md:col-span-7 grid sm:grid-cols-2 gap-4">
+            {certifications.map((c) => (
+              <div
+                key={c.name}
+                className="bg-cream-50 dark:bg-espresso-950 border border-cream-300 dark:border-espresso-800 rounded-2xl p-5 flex flex-col justify-between"
+              >
+                <span className="font-mono text-[10px] tracking-widest uppercase text-bronze-600 dark:text-bronze-300">
+                  {c.year} · {c.issuer}
+                </span>
+                <p className="font-serif font-semibold text-xl text-espresso-950 dark:text-cream-50 mt-2">
+                  {c.name}
+                </p>
+              </div>
+            ))}
+          </div>
+        </div>
+      </section>
+
+      {/* CONTACT / FOOTER */}
+      <footer
+        id="contact"
+        className="bg-espresso-950 text-cream-100 py-24 px-6 bg-dark-grid border-t border-espresso-800"
+      >
+        <div className="max-w-4xl mx-auto text-center">
+          <SectionEyebrow number="05" label="Let's Connect" forceDark />
+          <h2 className="font-serif font-semibold text-4xl sm:text-6xl text-cream-50 leading-tight mb-6">
+            Looking for a data analyst who{" "}
+            <span className="italic text-bronze-300 font-normal">ships.</span>
+          </h2>
+          <p className="text-sand-300 max-w-xl mx-auto mb-10 text-sm sm:text-base leading-relaxed">
+            Open to Data Analyst / BI, Analytics &amp; Data Engineering, and
+            Applied AI roles across Germany — ready to relocate and contribute
+            from day one.
+          </p>
+
+          <div className="flex flex-wrap justify-center gap-4 mb-16">
+            <a
+              href="mailto:harishrsharma1405@gmail.com"
+              className="inline-flex items-center gap-2 bg-bronze-500 hover:bg-bronze-400 text-espresso-950 font-semibold px-7 py-3.5 rounded-full transition-colors"
+            >
+              <Mail className="w-4 h-4" />
+              harishrsharma1405@gmail.com
             </a>
             {contactLinks.map((link) => (
               <a
@@ -229,269 +882,20 @@ export default function App() {
                 href={link.url}
                 target="_blank"
                 rel="noopener noreferrer"
-                className="hover:text-brand-600 underline underline-offset-4"
+                className="inline-flex items-center gap-2 border border-espresso-700 hover:border-bronze-400 text-cream-100 px-6 py-3.5 rounded-full transition-colors"
               >
                 {link.label}
+                <ArrowRight className="w-3.5 h-3.5 text-bronze-300" />
               </a>
             ))}
           </div>
-        </div>
-      </header>
 
-      {/* Stats bar */}
-      <section className="bg-ink-950 text-white py-12 px-6">
-        <div className="max-w-5xl mx-auto grid grid-cols-2 md:grid-cols-4 gap-8">
-          {stats.map((s) => (
-            <div key={s.label}>
-              <div className="font-display font-bold text-3xl text-brand-400 mb-1">
-                {s.value}
-              </div>
-              <p className="text-sm text-slate-300">{s.label}</p>
-            </div>
-          ))}
-        </div>
-      </section>
-
-      {/* About */}
-      <section ref={refs.about} className="py-20 px-6 bg-slate-50">
-        <div className="max-w-5xl mx-auto grid md:grid-cols-2 gap-10">
-          <div>
-            <SectionLabel>ABOUT</SectionLabel>
-            <h2 className="font-display font-bold text-3xl md:text-4xl leading-tight">
-              From raw tables to reporting people act on.
-            </h2>
-          </div>
-          <div className="space-y-5 text-slate-700 text-lg">
-            <p>
-              I'm a data professional who lives in the space between business
-              questions and the data that answers them — comfortable across
-              analytics, BI, data engineering, and applied ML. My day-to-day
-              spans <b>Power BI</b> (Desktop, Service, Power Query, DAX,
-              modeling), <b>advanced SQL</b>, and <b>Python</b> — building
-              dashboards, data models, pipelines, and KPI frameworks that
-              operational teams and management use to make decisions.
-            </p>
-            <p>
-              I use <b>Claude and LangChain daily</b> for AI-assisted
-              analytics — prompt engineering, RAG systems, and agentic
-              workflow automation — to ship reliable analytical code faster.
-              I'm currently finishing an <b>MSc in Web &amp; Data Science</b>{" "}
-              with a focus on machine learning and data systems.
-            </p>
-            <div className="flex flex-wrap gap-3 pt-2">
-              {aboutBadges.map((b) => (
-                <span
-                  key={b.label}
-                  className="inline-flex items-center gap-2 bg-white border border-slate-200 rounded-full px-4 py-2 text-sm font-medium"
-                >
-                  <span>{b.emoji}</span> {b.label}
-                </span>
-              ))}
-            </div>
+          <div className="border-t border-espresso-800 pt-8 flex flex-col sm:flex-row items-center justify-between gap-4 font-mono text-[11px] text-sand-500">
+            <span>50.3569° N, 7.5890° E · Koblenz, Germany</span>
+            <span>© {new Date().getFullYear()} Harish Sharma</span>
           </div>
         </div>
-      </section>
-
-      {/* Toolkit */}
-      <section ref={refs.toolkit} className="py-20 px-6 bg-slate-100">
-        <div className="max-w-5xl mx-auto">
-          <SectionLabel>TOOLKIT</SectionLabel>
-          <h2 className="font-display font-bold text-3xl md:text-4xl mb-10">
-            The stack I build with
-          </h2>
-          <div className="grid sm:grid-cols-2 md:grid-cols-3 gap-6">
-            {toolkit.map((cat) => (
-              <div
-                key={cat.title}
-                className="bg-white rounded-2xl p-6 shadow-sm border border-slate-100"
-              >
-                <h3 className="font-bold text-lg">{cat.title}</h3>
-                <p className="text-sm text-slate-400 mb-4">{cat.level}</p>
-                <div className="flex flex-wrap gap-2">
-                  {cat.tags.map((tag) => (
-                    <span
-                      key={tag}
-                      className="font-mono text-xs bg-slate-50 border border-slate-200 rounded-md px-2 py-1"
-                    >
-                      {tag}
-                    </span>
-                  ))}
-                </div>
-              </div>
-            ))}
-            <div className="bg-ink-950 text-white rounded-2xl p-6">
-              <p className="font-mono text-xs tracking-widest text-brand-400 mb-3">
-                CERTIFIED
-              </p>
-              <p className="text-slate-200">{certified.join(" · ")}</p>
-            </div>
-          </div>
-        </div>
-      </section>
-
-      {/* Experience */}
-      <section ref={refs.experience} className="py-20 px-6 bg-white">
-        <div className="max-w-5xl mx-auto">
-          <SectionLabel>EXPERIENCE</SectionLabel>
-          <h2 className="font-display font-bold text-3xl md:text-4xl mb-10">
-            Where I've delivered
-          </h2>
-          <div className="divide-y divide-slate-100">
-            {experiences.map((exp) => (
-              <motion.div
-                key={exp.company}
-                initial={{ opacity: 0, y: 20 }}
-                whileInView={{ opacity: 1, y: 0 }}
-                viewport={{ once: true }}
-                transition={{ duration: 0.4 }}
-                className="grid md:grid-cols-[240px_1fr] gap-4 py-8"
-              >
-                <div>
-                  <p className="font-mono text-sm text-brand-600 mb-1">
-                    {exp.date}
-                  </p>
-                  <h3 className="font-bold text-lg">{exp.role}</h3>
-                  <p className="text-slate-400 text-sm">{exp.company}</p>
-                </div>
-                <ul className="list-disc list-inside space-y-2 text-slate-700">
-                  {exp.bullets.map((b, i) => (
-                    <li key={i}>{b}</li>
-                  ))}
-                </ul>
-              </motion.div>
-            ))}
-          </div>
-        </div>
-      </section>
-
-      {/* Selected Work */}
-      <section ref={refs.projects} className="py-20 px-6 bg-slate-100">
-        <div className="max-w-5xl mx-auto">
-          <SectionLabel>SELECTED WORK</SectionLabel>
-          <h2 className="font-display font-bold text-3xl md:text-4xl mb-10">
-            Projects with measurable impact
-          </h2>
-          <div className="grid md:grid-cols-2 gap-6">
-            {projects.map((proj) => (
-              <motion.div
-                key={proj.title}
-                initial={{ opacity: 0, y: 20 }}
-                whileInView={{ opacity: 1, y: 0 }}
-                viewport={{ once: true }}
-                transition={{ duration: 0.4 }}
-                className="bg-white rounded-2xl p-6 shadow-sm border border-slate-100"
-              >
-                <div className="flex justify-between items-center mb-4">
-                  <span className="font-mono text-xs text-slate-400">
-                    {proj.tag}
-                  </span>
-                  <span className="font-display font-bold text-brand-500">
-                    {proj.metric}
-                  </span>
-                </div>
-                <h3 className="font-bold text-xl mb-2">{proj.title}</h3>
-                <p className="text-slate-600 mb-4">{proj.description}</p>
-                <div className="flex flex-wrap gap-2">
-                  {proj.stack.map((tag) => (
-                    <span
-                      key={tag}
-                      className="font-mono text-xs bg-slate-50 border border-slate-200 rounded-md px-2 py-1"
-                    >
-                      {tag}
-                    </span>
-                  ))}
-                </div>
-              </motion.div>
-            ))}
-          </div>
-        </div>
-      </section>
-
-      {/* Education & Certifications */}
-      <section className="py-20 px-6 bg-white">
-        <div className="max-w-5xl mx-auto grid md:grid-cols-2 gap-6">
-          <div className="bg-slate-50 rounded-2xl p-7 border border-slate-100">
-            <SectionLabel>EDUCATION</SectionLabel>
-            <h3 className="font-bold text-lg">MSc, Web &amp; Data Science</h3>
-            <p className="text-slate-600 mb-1">
-              University of Koblenz, Germany · Expected July 2026
-            </p>
-            <p className="text-sm text-slate-400 mb-5">
-              Focus: Machine Learning, Data Systems &amp; Analytics
-            </p>
-            <hr className="border-slate-200 mb-5" />
-            <h3 className="font-bold text-lg">B.E., Computer Engineering</h3>
-            <p className="text-slate-600">
-              University of Mumbai, India · 2015 – 2019
-            </p>
-          </div>
-
-          <div className="bg-slate-50 rounded-2xl p-7 border border-slate-100">
-            <SectionLabel>CERTIFICATIONS &amp; RECOGNITION</SectionLabel>
-            <ul className="space-y-2 mb-5">
-              {certifications.map((c) => (
-                <li key={c.name} className="flex justify-between items-baseline gap-4">
-                  <span className="flex items-center gap-2 text-slate-800">
-                    <span className="w-1.5 h-1.5 rounded-full bg-brand-500 inline-block" />
-                    {c.name}
-                  </span>
-                  <span className="text-sm text-slate-400 shrink-0">{c.year}</span>
-                </li>
-              ))}
-            </ul>
-            <hr className="border-slate-200 mb-5" />
-            <p className="text-slate-700 flex gap-3">
-              <span>🏆</span>
-              <span>
-                Recognized for quality of deliverables at{" "}
-                <b>Ugam Solutions</b>.
-              </span>
-            </p>
-          </div>
-        </div>
-      </section>
-
-      {/* Contact */}
-      <section ref={refs.contact} className="bg-ink-950 text-white py-20 px-6 text-center">
-        <p className="font-mono text-xs tracking-widest text-brand-400 mb-4">
-          // LET'S TALK
-        </p>
-        <h2 className="font-display font-bold text-3xl md:text-5xl mb-6 max-w-3xl mx-auto">
-          Looking for a data analyst who ships.
-        </h2>
-        <p className="text-slate-300 max-w-xl mx-auto mb-8">
-          Open to Data Analyst / BI, Analytics &amp; Data Engineering, and
-          ML/AI Engineer roles across
-          Germany.
-        </p>
-        <div className="flex flex-wrap justify-center gap-4 mb-14">
-          <a
-            href="mailto:harishrsharma1405@gmail.com"
-            className="bg-brand-500 hover:bg-brand-600 text-ink-950 font-bold py-3 px-6 rounded-xl transition-colors"
-          >
-            harishrsharma1405@gmail.com
-          </a>
-          {contactLinks.map((link) => (
-            <a
-              key={link.label}
-              href={link.url}
-              target="_blank"
-              rel="noopener noreferrer"
-              className="border border-slate-600 hover:border-brand-400 font-bold py-3 px-6 rounded-xl transition-colors"
-            >
-              {link.label}
-            </a>
-          ))}
-        </div>
-        <hr className="border-slate-800 max-w-3xl mx-auto mb-6" />
-        <p className="font-mono text-xs text-slate-500 mb-2">
-          linkedin.com/in/harishrsharma · github.com/Harishrsharma · Koblenz,
-          Germany
-        </p>
-        <p className="text-xs text-slate-600">
-          © {new Date().getFullYear()} Harish Sharma
-        </p>
-      </section>
-    </main>
+      </footer>
+    </div>
   );
 }
