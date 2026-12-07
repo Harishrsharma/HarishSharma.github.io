@@ -1,12 +1,14 @@
 import React, { useState, useEffect, useRef } from "react";
-import { motion, useScroll, useSpring } from "framer-motion";
+import { motion, AnimatePresence, useScroll, useSpring } from "framer-motion";
 import {
+  Activity,
   ArrowDownRight,
   ArrowRight,
   ArrowUpRight,
   Award,
   BookOpen,
   Briefcase,
+  ChevronDown,
   Download,
   FlaskConical,
   Mail,
@@ -18,6 +20,7 @@ import {
   X,
 } from "lucide-react";
 import JourneyMap from "./components/JourneyMap";
+import SkillSpreadCanvas from "./components/SkillSpreadCanvas";
 import {
   certifications,
   contactLinks,
@@ -74,6 +77,7 @@ export default function App() {
     return false;
   });
   const [activeStopIndex, setActiveStopIndex] = useState(0);
+  const [expandedStopId, setExpandedStopId] = useState("atos");
   const [selectedSkill, setSelectedSkill] = useState(null);
   const [expandedProject, setExpandedProject] = useState("rec-engine");
 
@@ -124,6 +128,7 @@ export default function App() {
 
   const jumpToStop = (idx) => {
     setActiveStopIndex(idx);
+    setExpandedStopId(journeyStops[idx].id);
     isManualJump.current = true;
     const el = stopRefs.current[idx];
     if (el) {
@@ -312,26 +317,39 @@ export default function App() {
             </div>
           </div>
 
-          {/* Right Editorial Journey Card */}
+          {/* Right Editorial Journey & Portrait Card */}
           <motion.div
             initial={{ opacity: 0, y: 24 }}
             animate={{ opacity: 1, y: 0 }}
             transition={{ duration: 0.75, delay: 0.15 }}
             className="lg:col-span-5"
           >
-            <div className="bg-espresso-950 dark:bg-espresso-900 text-cream-100 rounded-3xl p-7 border border-espresso-800 shadow-2xl relative overflow-hidden">
-              <div className="flex items-center justify-between mb-6">
-                <span className="font-mono text-[10px] tracking-[0.22em] uppercase text-bronze-300">
-                  Route · 2015 — 2026
-                </span>
-                <Plane className="w-4 h-4 text-bronze-400" />
+            <div className="group bg-espresso-950 dark:bg-espresso-900 text-cream-100 rounded-3xl p-7 border border-espresso-800 shadow-2xl relative overflow-hidden">
+              {/* Editorial Portrait Header */}
+              <div className="flex items-center gap-4 pb-6 mb-6 border-b border-espresso-800">
+                <div className="relative w-16 h-16 rounded-2xl overflow-hidden border border-bronze-500/50 shrink-0 bg-espresso-900">
+                  <img
+                    src={`${import.meta.env.BASE_URL}graduation-koblenz.jpg`}
+                    alt="Harish Sharma — MSc Graduation, University of Koblenz"
+                    className="w-full h-full object-cover object-[50%_20%] editorial-photo group-hover:scale-105"
+                  />
+                </div>
+                <div className="min-w-0">
+                  <p className="font-serif text-2xl font-semibold text-cream-50 leading-tight">
+                    Harish Sharma
+                  </p>
+                  <p className="font-mono text-[10px] tracking-[0.16em] uppercase text-bronze-300 mt-1">
+                    Data &amp; BI Analyst · MSc Koblenz
+                  </p>
+                </div>
+                <Plane className="w-4 h-4 text-bronze-400 ml-auto shrink-0" />
               </div>
 
               <div className="space-y-5">
                 <div className="flex items-start justify-between gap-4 border-b border-espresso-800 pb-4">
                   <div>
                     <p className="font-mono text-[10px] uppercase tracking-widest text-sand-500">
-                      Origin · India
+                      Origin · India (2015 — 2021)
                     </p>
                     <p className="font-serif text-2xl text-cream-50 mt-0.5">
                       Navi Mumbai · Airoli · Thane
@@ -355,7 +373,7 @@ export default function App() {
 
                 <div>
                   <p className="font-mono text-[10px] uppercase tracking-widest text-sand-500">
-                    Current Chapter · Germany
+                    Current Chapter · Germany (2022 — 2026)
                   </p>
                   <p className="font-serif text-2xl text-cream-50 mt-0.5">
                     Koblenz · Bretten · Hahn
@@ -418,9 +436,9 @@ export default function App() {
               </h2>
             </div>
             <p className="text-sm text-sand-600 dark:text-sand-400 max-w-md leading-relaxed">
-              Scroll through each chapter or click any pin on the map to trace
-              my path across engineering, enterprise consulting, market
-              analytics, applied AI, and Master thesis research.
+              Scroll or click any milestone to trace my route on the map and
+              expand its live <b>Skill Signal Spread</b> to see how each tool
+              was applied.
             </p>
           </div>
 
@@ -466,6 +484,7 @@ export default function App() {
             <div className="lg:col-span-7 space-y-6">
               {journeyStops.map((stop, idx) => {
                 const isActive = idx === activeStopIndex;
+                const isSpreadOpen = expandedStopId === stop.id;
                 const isSkillMatch =
                   selectedSkill && matchingStopIds.includes(stop.id);
 
@@ -474,7 +493,10 @@ export default function App() {
                     key={stop.id}
                     ref={(el) => (stopRefs.current[idx] = el)}
                     data-index={idx}
-                    onClick={() => setActiveStopIndex(idx)}
+                    onClick={() => {
+                      setActiveStopIndex(idx);
+                      setExpandedStopId(isSpreadOpen ? null : stop.id);
+                    }}
                     initial={{ opacity: 0, y: 20 }}
                     whileInView={{ opacity: 1, y: 0 }}
                     viewport={{ once: true, amount: 0.2 }}
@@ -529,6 +551,31 @@ export default function App() {
                       {stop.summary}
                     </p>
 
+                    {/* Wide Graduation Skyline Photo (Koblenz MSc Chapter) */}
+                    {stop.featuredImage && (
+                      <div
+                        className="group mt-5 rounded-2xl overflow-hidden border border-cream-300 dark:border-espresso-700 bg-espresso-950"
+                        onClick={(e) => e.stopPropagation()}
+                      >
+                        <div className="relative h-52 sm:h-60 overflow-hidden">
+                          <img
+                            src={`${import.meta.env.BASE_URL}${stop.featuredImage}`}
+                            alt={stop.featuredCaption}
+                            className="w-full h-full object-cover object-[50%_28%] editorial-photo group-hover:scale-[1.03]"
+                          />
+                          <div className="absolute inset-0 bg-gradient-to-t from-espresso-950/80 via-transparent to-transparent pointer-events-none" />
+                          <div className="absolute bottom-3 left-4 right-4 flex items-center justify-between gap-2">
+                            <span className="font-mono text-[10px] tracking-[0.16em] uppercase text-cream-100">
+                              {stop.featuredCaption}
+                            </span>
+                            <span className="font-mono text-[9px] text-bronze-300 hidden sm:inline">
+                              Hover for warmth
+                            </span>
+                          </div>
+                        </div>
+                      </div>
+                    )}
+
                     {/* Core Subjects Grid (for LTCE Engineering) */}
                     {stop.subjects && (
                       <div className="mt-4 p-4 rounded-2xl bg-cream-100 dark:bg-espresso-950/70 border border-cream-300/80 dark:border-espresso-800">
@@ -558,31 +605,65 @@ export default function App() {
                       ))}
                     </ul>
 
-                    {/* Skills */}
-                    <div className="flex flex-wrap gap-1.5 mt-5 pt-4 border-t border-cream-200 dark:border-espresso-800">
-                      {stop.skills.map((skill) => {
-                        const activePill =
-                          selectedSkill &&
-                          selectedSkill.toLowerCase() === skill.toLowerCase();
-                        return (
-                          <button
-                            key={skill}
-                            type="button"
-                            onClick={(e) => {
-                              e.stopPropagation();
-                              setSelectedSkill(activePill ? null : skill);
-                            }}
-                            className={`font-mono text-[11px] px-2.5 py-1 rounded-md border transition-colors ${
-                              activePill
-                                ? "bg-bronze-500 text-cream-50 dark:text-espresso-950 border-bronze-500 font-medium"
-                                : "bg-cream-100/80 dark:bg-espresso-950 text-espresso-800 dark:text-sand-300 border-cream-300 dark:border-espresso-800 hover:border-bronze-400"
-                            }`}
-                          >
-                            {skill}
-                          </button>
-                        );
-                      })}
+                    {/* Skills + Pulse Spread Toggle */}
+                    <div className="flex flex-wrap items-center justify-between gap-3 mt-5 pt-4 border-t border-cream-200 dark:border-espresso-800">
+                      <div className="flex flex-wrap gap-1.5">
+                        {stop.skills.map((skill) => {
+                          const activePill =
+                            selectedSkill &&
+                            selectedSkill.toLowerCase() === skill.toLowerCase();
+                          return (
+                            <button
+                              key={skill}
+                              type="button"
+                              onClick={(e) => {
+                                e.stopPropagation();
+                                setSelectedSkill(activePill ? null : skill);
+                              }}
+                              className={`font-mono text-[11px] px-2.5 py-1 rounded-md border transition-colors ${
+                                activePill
+                                  ? "bg-bronze-500 text-cream-50 dark:text-espresso-950 border-bronze-500 font-medium"
+                                  : "bg-cream-100/80 dark:bg-espresso-950 text-espresso-800 dark:text-sand-300 border-cream-300 dark:border-espresso-800 hover:border-bronze-400"
+                              }`}
+                            >
+                              {skill}
+                            </button>
+                          );
+                        })}
+                      </div>
+
+                      <button
+                        type="button"
+                        onClick={(e) => {
+                          e.stopPropagation();
+                          setActiveStopIndex(idx);
+                          setExpandedStopId(isSpreadOpen ? null : stop.id);
+                        }}
+                        className={`inline-flex items-center gap-1.5 font-mono text-[10px] tracking-wider uppercase px-3 py-1.5 rounded-full border transition-colors ${
+                          isSpreadOpen
+                            ? "bg-espresso-950 dark:bg-bronze-500 text-bronze-300 dark:text-espresso-950 border-espresso-950 dark:border-bronze-500 font-medium"
+                            : "bg-cream-100 dark:bg-espresso-950 text-espresso-800 dark:text-bronze-300 border-cream-300 dark:border-espresso-700 hover:border-bronze-400"
+                        }`}
+                      >
+                        <Activity className="w-3 h-3" />
+                        {isSpreadOpen ? "Hide Pulse" : "Skill Pulse"}
+                        <ChevronDown
+                          className={`w-3 h-3 transition-transform ${
+                            isSpreadOpen ? "rotate-180" : ""
+                          }`}
+                        />
+                      </button>
                     </div>
+
+                    {/* Interactive Skill Spread + Heartbeat Canvas */}
+                    <AnimatePresence initial={false}>
+                      {isSpreadOpen && (
+                        <SkillSpreadCanvas
+                          hubLabel={stop.hubLabel}
+                          skillNodes={stop.skillNodes}
+                        />
+                      )}
+                    </AnimatePresence>
                   </motion.article>
                 );
               })}
@@ -692,17 +773,24 @@ export default function App() {
                 </span>
               </h2>
             </div>
-            {selectedSkill && (
-              <button
-                onClick={() => setSelectedSkill(null)}
-                className="font-mono text-xs text-bronze-600 dark:text-bronze-300 underline underline-offset-4"
-              >
-                Show all {projects.length} projects
-              </button>
-            )}
+            <div className="flex items-center gap-4">
+              {selectedSkill ? (
+                <button
+                  onClick={() => setSelectedSkill(null)}
+                  className="font-mono text-xs text-bronze-600 dark:text-bronze-300 underline underline-offset-4"
+                >
+                  Show all {projects.length} projects
+                </button>
+              ) : (
+                <p className="text-sm text-sand-600 dark:text-sand-400 max-w-xs">
+                  Click any project card to expand its live{" "}
+                  <b>Skill Signal Spread</b>.
+                </p>
+              )}
+            </div>
           </div>
 
-          <div className="grid md:grid-cols-2 gap-6">
+          <div className="grid md:grid-cols-2 gap-6 items-start">
             {filteredProjects.map((proj) => {
               const isOpen = expandedProject === proj.id;
               return (
@@ -716,8 +804,8 @@ export default function App() {
                   onClick={() => setExpandedProject(isOpen ? null : proj.id)}
                   className={`cursor-pointer rounded-3xl p-7 border transition-all ${
                     isOpen
-                      ? "bg-espresso-950 dark:bg-espresso-800 text-cream-100 border-espresso-800 dark:border-bronze-500/60 shadow-xl"
-                      : "bg-cream-50 dark:bg-espresso-900 text-espresso-950 dark:text-cream-100 border-cream-300 dark:border-espresso-800 hover:border-bronze-400"
+                      ? "bg-espresso-900 dark:bg-espresso-900 text-cream-100 border-bronze-500/60 shadow-xl"
+                      : "bg-cream-50 dark:bg-espresso-900/70 text-espresso-950 dark:text-cream-100 border-cream-300 dark:border-espresso-800 hover:border-bronze-400"
                   }`}
                 >
                   <div className="flex items-center justify-between gap-3 mb-4">
@@ -759,7 +847,7 @@ export default function App() {
                   <div
                     className={`rounded-2xl p-4 mb-5 border ${
                       isOpen
-                        ? "bg-espresso-900 dark:bg-espresso-950/70 border-espresso-800"
+                        ? "bg-espresso-950/70 border-espresso-800"
                         : "bg-cream-100 dark:bg-espresso-950/60 border-cream-300/70 dark:border-espresso-800"
                     }`}
                   >
@@ -778,7 +866,7 @@ export default function App() {
                           <span
                             className={`px-2.5 py-1 rounded-lg ${
                               isOpen
-                                ? "bg-espresso-950 text-cream-100 border border-espresso-700"
+                                ? "bg-espresso-900 text-cream-100 border border-espresso-700"
                                 : "bg-cream-50 dark:bg-espresso-900 text-espresso-900 dark:text-cream-100 border border-cream-300 dark:border-espresso-700"
                             }`}
                           >
@@ -792,20 +880,48 @@ export default function App() {
                     </div>
                   </div>
 
-                  <div className="flex flex-wrap gap-1.5">
-                    {proj.stack.map((tag) => (
-                      <span
-                        key={tag}
-                        className={`font-mono text-[11px] px-2.5 py-1 rounded-md border ${
-                          isOpen
-                            ? "bg-espresso-900 dark:bg-espresso-950 text-sand-300 border-espresso-800"
-                            : "bg-cream-100 dark:bg-espresso-950 text-espresso-800 dark:text-sand-300 border-cream-300 dark:border-espresso-800"
+                  <div className="flex flex-wrap items-center justify-between gap-3">
+                    <div className="flex flex-wrap gap-1.5">
+                      {proj.stack.map((tag) => (
+                        <span
+                          key={tag}
+                          className={`font-mono text-[11px] px-2.5 py-1 rounded-md border ${
+                            isOpen
+                              ? "bg-espresso-950 text-sand-300 border-espresso-800"
+                              : "bg-cream-100 dark:bg-espresso-950 text-espresso-800 dark:text-sand-300 border-cream-300 dark:border-espresso-800"
+                          }`}
+                        >
+                          {tag}
+                        </span>
+                      ))}
+                    </div>
+
+                    <span
+                      className={`inline-flex items-center gap-1.5 font-mono text-[10px] tracking-wider uppercase px-3 py-1.5 rounded-full border ${
+                        isOpen
+                          ? "bg-bronze-500/20 text-bronze-300 border-bronze-500/40"
+                          : "bg-cream-100 dark:bg-espresso-950 text-espresso-800 dark:text-bronze-300 border-cream-300 dark:border-espresso-700"
+                      }`}
+                    >
+                      <Activity className="w-3 h-3" />
+                      {isOpen ? "Hide Pulse" : "Skill Pulse"}
+                      <ChevronDown
+                        className={`w-3 h-3 transition-transform ${
+                          isOpen ? "rotate-180" : ""
                         }`}
-                      >
-                        {tag}
-                      </span>
-                    ))}
+                      />
+                    </span>
                   </div>
+
+                  {/* Interactive Project Skill Spread + Heartbeat */}
+                  <AnimatePresence initial={false}>
+                    {isOpen && (
+                      <SkillSpreadCanvas
+                        hubLabel={proj.hubLabel}
+                        skillNodes={proj.skillNodes}
+                      />
+                    )}
+                  </AnimatePresence>
                 </motion.div>
               );
             })}

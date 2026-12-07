@@ -37,6 +37,16 @@
   background-size: 18px 18px;
 }
 
+/* Editorial warm monochrome treatment that harmonizes bright photo colors with cream/espresso */
+.editorial-photo {
+  filter: grayscale(82%) sepia(24%) contrast(1.06) brightness(0.94);
+  transition: filter 0.55s ease, transform 0.65s ease;
+}
+.group:hover .editorial-photo,
+.editorial-photo:hover {
+  filter: grayscale(24%) sepia(14%) contrast(1.04) brightness(1);
+}
+
 /* Custom subtle scrollbar */
 ::-webkit-scrollbar {
   width: 8px;
